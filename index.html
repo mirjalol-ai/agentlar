@@ -2064,13 +2064,18 @@ function agent(k) {
         <div class="sec-head">
           <h2 class="sec-title">${IC.err}<span>Xatolar va ogohlantirishlar</span><span class="pill ${a.xatolar.length ? 'p-bad' : 'p-ok'}">${a.xatolar.length} tur</span></h2>
         </div>
-        ${tbl(k + '-x', [{ t: 'Manba' }, { t: 'Daraja' }, { t: 'Soni', n: 1 }, { t: 'Oxirgisi' }], a.xatolar,
+        ${tbl(k + '-x', [{ t: 'Manba' }, { t: 'Daraja' }, { t: 'Soni', n: 1 }, { t: 'Oxirgisi' }, { t: '' }], a.xatolar,
           x => `<tr>
             <td><span class="mono-chip">${esc(x.nom || '—')}</span></td>
             <td><span class="pill ${x.amal === 'warning' ? 'p-warn' : 'p-bad'}">${esc(x.amal || 'xato')}</span></td>
             <td class="n"><b>${fmt(x.son)}</b></td>
             <td class="m">${esc(sanaQisqa((x.oxirgi || '').slice(0, 10)) + ' ' + (x.oxirgi || '').slice(11, 16))}</td>
+            <td>${x.havola ? `<a href="${esc(x.havola)}" target="_blank" rel="noopener">Batafsil</a>` : ''}</td>
           </tr>`, { goodEmpty: true, emptyText: 'Tanlangan davrda xatolar qayd etilmadi' })}
+        ${a.ishlar && a.ishlar.length ? `<div class="sec-head" style="margin-top:16px"><h2 class="sec-title">Ishlar <span style="font-weight:400;opacity:.7">— har biri to'liq suhbat va qadamlar, kanalda</span></h2></div>
+        ${tbl(k + '-ish', [{ t: 'Vaqt' }, { t: '' }], a.ishlar,
+          x => `<tr><td class="m">${esc(x.vaqt.slice(5))}</td><td><a href="${esc(x.havola)}" target="_blank" rel="noopener">Batafsil — kanalda ko'rish</a></td></tr>`,
+          { goodEmpty: true, emptyText: '' })}` : ''}
       </section>
     </div>`;
   }
