@@ -972,6 +972,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .bar-plot.dense { gap: 2px; }
+.bar-plot.has-nums { padding-top: 24px; }
+.bar-plot.has-nums .bar-grid-lines { top: 24px; }
 
 .bar-grid-lines {
   position: absolute;
@@ -1033,6 +1035,23 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .b-col.active .b-seg.s-matn,
 .b-col:hover .b-seg.s-matn { background: var(--brand-mid); }
 .b-col.future .b-seg { opacity: 0.22; }
+
+.b-num {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.b-col.active .b-num,
+.b-col:hover .b-num { color: var(--fg); font-weight: 700; }
+.b-col.future .b-num { opacity: 0.55; }
 
 .bar-x {
   display: flex;
@@ -1685,6 +1704,7 @@ tbody tr.row-click { cursor: pointer; }
   .search-in, .search-box { width: 100%; }
   th, td { padding: 9px 11px; font-size: 12.5px; }
   .bar-plot { padding-left: 28px; }
+  .b-num { font-size: 9.5px; letter-spacing: -0.02em; }
   .bar-x { padding-left: 28px; }
   .bar-gl span { width: 22px; }
 }
@@ -2200,6 +2220,7 @@ function buildGreenBarCard(opts) {
   const ticks = [mx, mx * 0.75, mx * 0.5, mx * 0.25, 0];
   const gridHtml = `<div class="bar-grid-lines">${ticks.map(v => `<div class="bar-gl"><span>${fmtShort(v)}</span><i></i></div>`).join('')}</div>`;
 
+  const showNums = tall && !dense;
   const barsHtml = items.map((it, idx) => {
     const tot = it.faol + it.matn;
     const totalPct = tot > 0 ? Math.max(6, Math.round((tot / mx) * 100)) : 0;
@@ -2208,6 +2229,7 @@ function buildGreenBarCard(opts) {
     const fH = tot > 0 && it.faol > 0 ? Math.max(3, faolPct) : 0;
     const mH = tot > 0 && it.matn > 0 ? Math.max(3, matnPct) : 0;
     return `<div class="b-col ${idx === hiIdx ? 'active' : ''} ${it.isFuture ? 'future' : ''}" data-bar-idx="${idx}" data-lbl="${esc(it.label)}" data-tot="${tot}" data-faol="${it.faol}" data-matn="${it.matn}" data-sana="${series.mode === 'kun' ? esc(it.key) : ''}">
+      ${showNums ? `<span class="b-num" style="bottom:calc(${totalPct}% + 4px)">${it.isFuture ? '·' : fmt(tot)}</span>` : ''}
       <div class="b-stack pre-grow" style="height:${totalPct}%;transition-delay:${Math.min(idx * 24, 340)}ms">
         ${fH ? `<div class="b-seg s-faol" style="flex:${it.faol}"></div>` : ''}
         ${mH ? `<div class="b-seg s-matn" style="flex:${it.matn}"></div>` : ''}
@@ -2236,7 +2258,7 @@ function buildGreenBarCard(opts) {
     </div>` : ''}
     <div class="bar-chart-wrap" data-green-bars="${esc(chartId)}">
       <div class="c-tip" data-bar-tip></div>
-      <div class="bar-plot ${dense ? 'dense' : ''}" style="${tall ? 'height:170px' : ''}">
+      <div class="bar-plot ${dense ? 'dense' : ''} ${showNums ? 'has-nums' : ''}" style="${tall ? 'height:184px' : ''}">
         ${gridHtml}
         ${barsHtml}
       </div>
